@@ -189,10 +189,12 @@ class SystemExtension : public BuiltinCommandRepository {
 
 public:
   SystemExtension() {
-    registerCommand<SystemRunCommand>();
-    registerCommand<SystemBrowseApps>();
     registerCommand<ManageDrivesCommand>();
     registerCommand<EjectAllDrivesCommand>();
+
+#ifdef Q_OS_UNIX
+    registerCommand<SystemRunCommand>();
+    registerCommand<SystemBrowseApps>();
     if (const auto executable = BashTool::executablePath()) {
       registerTool({.id = "bash",
                     .title = tr("Bash"),
@@ -209,6 +211,7 @@ public:
          .icon = ImageURL::builtin(BuiltinIcon::ArrowNe),
          .annotations = {.destructive = false, .openWorld = true},
          .create = [] { return std::make_unique<OpenTool>(*ServiceRegistry::instance()->appDb()); }});
+#endif
 
 #ifdef Q_OS_LINUX
     // set default terminal using xdg-terminal-exec
